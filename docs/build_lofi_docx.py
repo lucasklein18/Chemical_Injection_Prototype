@@ -83,6 +83,69 @@ def add_body(doc: Document, text: str, justify: bool = True) -> None:
         set_run_font(r, size_pt=9, color=RGBColor(0x2D, 0x37, 0x41))
 
 
+def add_hyperlink(paragraph, text: str, url: str) -> None:
+    """Append a clickable hyperlink run to an existing paragraph."""
+    part = paragraph.part
+    r_id = part.relate_to(
+        url,
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+        is_external=True,
+    )
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+
+    rFonts = OxmlElement("w:rFonts")
+    rFonts.set(qn("w:ascii"), "Aptos")
+    rFonts.set(qn("w:hAnsi"), "Aptos")
+    rFonts.set(qn("w:eastAsia"), "Aptos")
+    rPr.append(rFonts)
+
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    rPr.append(color)
+
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rPr.append(u)
+
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), "18")  # 9pt
+    rPr.append(sz)
+    szCs = OxmlElement("w:szCs")
+    szCs.set(qn("w:val"), "18")
+    rPr.append(szCs)
+
+    new_run.append(rPr)
+    text_elem = OxmlElement("w:t")
+    text_elem.text = text
+    new_run.append(text_elem)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
+def add_body_with_link(
+    doc: Document,
+    before: str,
+    link_text: str,
+    url: str,
+    after: str = "",
+    justify: bool = True,
+) -> None:
+    p = doc.add_paragraph(style="Normal")
+    if justify:
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if before:
+        run = p.add_run(before)
+        set_run_font(run, size_pt=9, color=RGBColor(0x2D, 0x37, 0x41))
+    add_hyperlink(p, link_text, url)
+    if after:
+        run = p.add_run(after)
+        set_run_font(run, size_pt=9, color=RGBColor(0x2D, 0x37, 0x41))
+
+
 def add_muted(doc: Document, text: str) -> None:
     p = doc.add_paragraph(text, style="Normal")
     for r in p.runs:
@@ -162,7 +225,7 @@ def build() -> None:
         (
             "Sales",
             "Maintain equipment master data and use operational indicators to support delivery planning and commercial follow-up.",
-            "Create and maintain Sites, tanks and wells. View dashboards, analytics and associations in read-only mode for associations. Cannot edit tank-to-well associations or access Administration.",
+            "Create and maintain Sites, tanks and wells. Create and update tank-to-well associations subject to business rules. View dashboards and analytics. Cannot access Administration.",
         ),
         (
             "Field Technician",
@@ -190,6 +253,23 @@ def build() -> None:
         "Business-rule enforcement is visible in the association workflow: invalid product combinations are blocked with explicit validation messages, and tank fill status relative to the 20% capacity threshold is highlighted across dashboards and equipment views.",
     )
 
+    # Navigable Prototype (online)
+    add_h1(doc, "Navigable Prototype")
+    add_body(
+        doc,
+        "The navigable lo-fi prototype has been published online so reviewers can explore the principal workflows without a local setup. Use the Demo role switcher in the top bar to experience Sales, Field Technician and Support / Backoffice permission differences.",
+    )
+    add_body_with_link(
+        doc,
+        "Online prototype: ",
+        "https://chemical-injection-prototype.vercel.app/",
+        "https://chemical-injection-prototype.vercel.app/",
+    )
+    add_muted(
+        doc,
+        "The hosted version is a front-end demonstration with mock data only. Browser refresh resets in-memory demo changes. Local execution remains available via npm install and npm run dev in the prototype repository.",
+    )
+
     # Prototype Demo
     add_h1(doc, "Prototype Demo")
     add_body(
@@ -198,7 +278,7 @@ def build() -> None:
     )
     add_muted(
         doc,
-        "Local execution: open the chemical-injection-prototype folder, run npm install and npm run dev, then use the Demo role switcher in the top bar.",
+        "Local execution: open the chemical-injection-prototype folder, run npm install and npm run dev, then use the Demo role switcher in the top bar. Alternatively, use the online prototype linked in the Navigable Prototype section.",
     )
 
     # Sales
@@ -277,8 +357,8 @@ def build() -> None:
         doc,
         "Associations Map",
         "09_tech_associations.png",
-        "The Associations map is the Field Technician workspace for linking chemical tanks to production wells. Selecting a tank highlights injection paths to wells; linking/unlinking updates derived well products. Live validation prevents more than three products on a well and blocks Product A with Product C. Sales users may view this map, but association editing is read-only for Sales.",
-        note="Note: Sales can view associations in read-only mode; only Field Technician can create or update links.",
+        "The Associations map is the workspace for linking chemical tanks to production wells. Selecting a tank highlights injection paths to wells; linking/unlinking updates derived well products. Live validation prevents more than three products on a well and blocks Product A with Product C. Sales and Field Technician may create or update associations (BR-007).",
+        note="Note: Sales and Field Technician can create or update links; Support / Backoffice remains read-only.",
     )
 
     add_screen_block(
@@ -300,6 +380,23 @@ def build() -> None:
         "Administration",
         "11_backoffice_administration.png",
         "The Administration screen lists demo users, allows role changes and activation/deactivation for demonstration purposes, and shows simulated data-source status with the last mock update timestamp. The screen explicitly states that broader customer operational access is not defined in the prototype and must follow an authorized support policy.",
+    )
+
+    # Source code availability
+    add_h1(doc, "Prototype Source Code")
+    add_body(
+        doc,
+        "The prototype source code is also available on GitHub for reviewers who want to inspect the implementation, run the application locally, or extend the demonstration. The repository includes the React/TypeScript front-end, mock dataset, README setup instructions and known limitations.",
+    )
+    add_body_with_link(
+        doc,
+        "GitHub repository: ",
+        "https://github.com/lucasklein18/Chemical_Injection_Prototype",
+        "https://github.com/lucasklein18/Chemical_Injection_Prototype",
+    )
+    add_muted(
+        doc,
+        "No backend, live integration or production authentication is included. The repository is provided solely to support evaluation of the navigable prototype.",
     )
 
     doc.save(str(OUT))

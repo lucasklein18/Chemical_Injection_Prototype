@@ -111,7 +111,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const role: UserRole = currentUser.role;
   const canManageEquipment = role === 'Sales';
-  const canManageAssociations = role === 'Field Technician';
+  const canManageAssociations =
+    role === 'Field Technician' || role === 'Sales';
   const canAccessAdmin = role === 'Support / Backoffice';
 
   const filteredSites = data.sites;
@@ -367,7 +368,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return {
           ok: false,
           errors: [
-            'Only Field Technicians may create or update tank-to-well associations.',
+            'Only Sales and Field Technician may create or update tank-to-well associations.',
           ],
         };
       }
@@ -445,7 +446,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return {
           ok: false,
           errors: [
-            'Only Field Technicians may create or update tank-to-well associations.',
+            'Only Sales and Field Technician may create or update tank-to-well associations.',
           ],
         };
       }

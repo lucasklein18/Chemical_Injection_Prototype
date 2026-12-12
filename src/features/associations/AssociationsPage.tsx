@@ -34,8 +34,8 @@ export function AssociationsPage() {
         title="Tank ↔ Well Associations"
         subtitle={
           canManageAssociations
-            ? 'Link chemical tanks to production wells. Products on each well are derived from linked tanks.'
-            : 'Read-only view of tank–well allocations. Switch to Field Technician to edit associations.'
+            ? 'Link chemical tanks to production wells (Sales and Field Technician). Products on each well are derived from linked tanks.'
+            : 'Read-only view of tank–well allocations. Switch to Sales or Field Technician to edit associations.'
         }
       />
 

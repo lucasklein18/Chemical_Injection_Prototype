@@ -9,7 +9,7 @@ This is a **front-end demonstration only**. It is not production-ready and does 
 Demonstrate the user experience and principal workflows described in the project specification deliverables:
 
 - Sales equipment master-data management and replenishment visibility
-- Field Technician tank-to-well association maintenance with business-rule validation
+- Sales and Field Technician tank-to-well association maintenance with business-rule validation
 - Field Technician mock sensor reading history and CSV export on Analytics
 - Support / Backoffice demo administration and mock data-source connectivity
 
@@ -81,7 +81,7 @@ Use the **Demo role** switcher in the top bar:
 
 | Demo user        | Role                   | Can do                                                                 |
 |------------------|------------------------|------------------------------------------------------------------------|
-| Alex Rivera      | Sales                  | Create/edit equipment; Dashboard; Analytics chart                      |
+| Alex Rivera      | Sales                  | Create/edit equipment; associations map; Dashboard; Analytics chart    |
 | Jordan Blake     | Field Technician       | Associations map; Analytics chart + sensor reading tables + CSV export |
 | Sam Okonkwo      | Support / Backoffice   | Administration (users, mock data-source / sensor status)               |
 
@@ -107,7 +107,7 @@ Current role is always visible in the top bar. Support lands on Administration (
 
 ### Associations map
 
-- Diagram-style tank ↔ well links (Field Technician edits; other roles read-only)
+- Diagram-style tank ↔ well links (Sales and Field Technician edit; Support read-only)
 - Business-rule validation (max 3 products per well; A and C cannot share a well; same-Site)
 
 ### Administration (Support / Backoffice)
@@ -128,8 +128,8 @@ Current role is always visible in the top bar. Support lands on Administration (
 2. **Sales — register a tank**  
    Sales → Equipment → Tanks → Add Tank → save → confirm list update.
 
-3. **Field Technician — associations map**  
-   Field Technician → Associations map → select Site → select a tank → click wells to link/unlink. Try linking Product A tank and Product C tank to the same well (blocked). Try adding a 4th product via a fourth tank (blocked). Verify derived products on well detail.
+3. **Associations map (Sales or Field Technician)**  
+   Sales or Field Technician → Associations map → select Site → select a tank → click wells to link/unlink. Try linking Product A tank and Product C tank to the same well (blocked). Try adding a 4th product via a fourth tank (blocked). Verify derived products on well detail.
 
 4. **Field Technician — sensor readings**  
    Field Technician → Analytics → filter Site → review 12h chart → filter tank/well tables → Export report (CSV).
@@ -160,7 +160,7 @@ Each tank holds one chemical product. Well products are **derived** from linked 
 
 ### Well / tank CRUD
 
-Sales can create, edit and delete tanks and wells. Field Technicians maintain associations on the **Associations map** screen (diagram-style pipes).
+Sales can create, edit and delete tanks and wells. Sales and Field Technicians maintain associations on the **Associations map** screen (diagram-style pipes). Support / Backoffice remains read-only for associations.
 
 ## Known assumptions and open questions
 

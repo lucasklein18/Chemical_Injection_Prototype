@@ -139,7 +139,7 @@ export function AssociationDiagram({
       <p className="muted assoc-hint">
         {canEdit
           ? 'Select a tank, then click a well to link/unlink. Colored pipes show product injection paths.'
-          : 'Read-only: select a tank to highlight its connections. Allocation editing is available to Field Technician.'}
+          : 'Read-only: select a tank to highlight its connections. Allocation editing is available to Sales and Field Technician.'}
       </p>
 
       {errors.length > 0 ? (
